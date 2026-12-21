@@ -72,7 +72,12 @@ struct Parameters: View {
     }
     func atCorner(_ x:Parameter,_ y:Parameter)->Bool {
         guard s.layer != nil || s.deformer != nil else { return false }
-        return [x,y].allSatisfy { ($0.value == $0.min || $0.value == $0.max) && $0.value != $0.defaultValue }
+        func extreme(_ parameter:RigCore.Parameter) -> Bool {
+            let v:Double = parameter.value
+            if v == parameter.defaultValue { return false }
+            return v == parameter.min || v == parameter.max
+        }
+        return extreme(x) && extreme(y)
     }
     func track(_ p:Parameter)->some View {
         let poses = s.rig.poses.filter { $0.object == s.selection && $0.parameter == p.id && $0.secondParameter == nil }
@@ -87,8 +92,9 @@ struct Parameters: View {
                 .overlay(alignment:.bottomLeading) {
                     GeometryReader { geo in
                         ForEach(poses) { key in
+                            let fraction = CGFloat((key.value - p.min) / (p.max - p.min))
                             Circle().fill(Color.mintInk).frame(width:6,height:6)
-                                .position(x:14+(geo.size.width-28)*(key.value-p.min)/(p.max-p.min),y:geo.size.height)
+                                .position(x:14 + (geo.size.width - 28) * fraction,y:geo.size.height)
                         }
                     }.allowsHitTesting(false)
                 }
@@ -148,12 +154,14 @@ struct AxisPad: View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
+            let px = w * CGFloat((x.value-x.min)/(x.max-x.min))
+            let py = h * CGFloat((y.max-y.value)/(y.max-y.min))
             ZStack(alignment:.topLeading) {
                 Rectangle().fill(Color.graphite)
                 Rectangle().fill(Color.raised).frame(width:1).offset(x:w/2)
                 Rectangle().fill(Color.raised).frame(height:1).offset(y:h/2)
                 Circle().fill(Color.mintInk).frame(width:12,height:12)
-                    .position(x:w*(x.value-x.min)/(x.max-x.min),y:h*(y.max-y.value)/(y.max-y.min))
+                    .position(x:px,y:py)
             }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance:0).onChanged { g in
                 guard let i = s.rig.parameters.firstIndex(where:{$0.id == x.id}),
                       let j = s.rig.parameters.firstIndex(where:{$0.id == y.id}) else { return }
