@@ -24,8 +24,14 @@ Pick a parameter track. Scrub to a frame, then move the value slider to set a ke
 
 Save creates a local document. A successful subsequent save retains one previous version in the gallery menu. Use Share editable project for an independent backup in Files. PNG exports the current evaluated pose. GIF renders the timeline. Expression exchange uses Model slider values and motion exchange uses authored parameter keys. See [compatibility](COMPATIBILITY.md) before exchanging files.
 
-Command-I imports, Command-S saves, Command-Z undoes, Shift-Command-Z redoes, Command-K opens command search and Command-F toggles focus. Space controls playback with the timeline open. In portrait, hide Inspector to see the layer dock.
+Command-I imports, Command-S saves, Command-Z undoes, Shift-Command-Z redoes, Command-K opens command search and Command-F toggles focus. Space controls playback with the timeline open. In portrait, tap Layers to switch docks.
 
 ## Refining a pose
 
 Long-press near an unbound interior vertex to smooth or remove it. Adjust brush strength and falloff in Inspector. Pencil pressure scales brush influence on supported hardware. In the Expressions section, name a preset and press + to capture parameters away from neutral. Select a preset to audition it, adjust the strength, then apply or cancel. Presets survive parameter renames by referring to UUIDs.
+
+## Working with the motion inspector
+
+In Animate, tap the list icon beside Fit to show the selected track's keys. Tap a frame in that list to jump directly to the corresponding key. The track picker below changes which parameter is being edited. Focus hides the docks and keeps transport available in the toolbar. In Model on a narrow screen, tap Layers to swap out Inspector, then use the opposite button to return to Inspector.
+
+For a subtle swing, start with a driver that has visible changes in its keyed values. Select the driven parameter in Model, choose Edit range and assign the driver. Higher frequency catches up more quickly. Higher damping removes bounce. Negative gain reverses direction. Rewind and replay to compare settings.

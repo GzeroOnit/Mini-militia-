@@ -1,6 +1,6 @@
 # RigForge
 
-Native iPadOS 17+ editor in development. The Swift engine, sample art and CPU reference player run independently of the tablet interface. See [test evidence](TEST_RESULTS.md) before relying on this for artwork. Keep a separate master PSD.
+Native iPadOS 17+ editor in development. Version 0.1.0 has an [unsigned device build and 26 passing simulator tests](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50825480222). The Swift engine, sample art and CPU reference player run independently of the tablet interface. See [test evidence](TEST_RESULTS.md) before relying on this for artwork. Keep a separate master PSD.
 
 [Editable Nova project](Examples/Nova.rigforge) · [Layered PSD](Examples/Nova.psd) · [Second fixture](Examples/Orbit.psd) · [Player and export instructions](Tools/README.md)
 

@@ -24,10 +24,19 @@ These are Linux CPU timings for the initial engine. They exclude drawing, UI, de
 
 ## Apple platform
 
-[GitHub Actions build 50821434499](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50821434499) succeeded at f8d5cc2 on macos-15-intel. Xcode built the unsigned Release app for generic iOS. The workflow checked the iPhoneOS plist, iPad device family, Nova resource, arm64 executable header, device platform load command and IPA ZIP integrity. The [unsigned build](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50821434499/artifacts/17446347481) is an Actions ZIP containing an IPA.
+[GitHub Actions build 50825480222](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50825480222) succeeded at 5987a70 on macos-15-intel. Xcode built the unsigned Release app for generic iOS. The workflow checked the iPhoneOS plist, iPad device family, Nova resource, arm64 executable header, device platform load command and IPA ZIP integrity. The [unsigned build](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50825480222/artifacts/17448616198) is an Actions ZIP containing an IPA.
 
-The iPad Simulator xcodebuild test step, screenshot extraction and [test artifact upload](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50821434499/artifacts/17447800498) succeeded. The scheme includes RigCoreTests and RigForgeUITests. The Metal test skips if no GPU exists. No exact simulator test count or Metal-specific pass claimed without the result detail. Physical hardware performance, installation and Pencil behavior remain unverified.
+The iPad Simulator xcodebuild test step, screenshot extraction and [test artifact upload](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50825480222/artifacts/17448437090) succeeded. The scheme includes RigCoreTests and RigForgeUITests. Xcode 16.4 on iPad (10th generation) Simulator reported **26 tests passed, 0 failed, 0 skipped**, and six PNG attachments. The two additional tests cover actual Metal PNG mask and order checks with GIF decoding, and Nova workspace switching, portrait dock access, timeline frame stepping and screenshots. Physical hardware performance, installation and Pencil behavior remain unverified.
 
 ## Large raster stress
 
 Build and run `swiftc -O Sources/RigCore/*.swift Tools/Stress/main.swift -o /tmp/stress && /tmp/stress`. A synthetic 4096 × 4096 white frame with a transparent center passed exact pixel and mesh round trip with 12,672 vertices. Omitting optional JSON slash escapes reduced the file from 171,543,082 to 90,453,205 bytes. The process peak RSS dropped from 446,548 KiB to 357,064 KiB on Linux. This highly repetitive sample is an extreme case, not a typical compression estimate. All 24 debug tests passed again.
+
+## Visual QA and binary checks
+
+I inspected all six simulator captures before and after the layout changes, including both orientations of Model, Animate and Preview. The first set exposed a hidden layer dock in portrait, irrelevant Preview toolbar actions and disabled artwork settings in Animate. The revised portrait switch, track inspector and clear Preview canvas are visible in the second set. The main toolbar labels fit. The last visible row of scrolling tracks and parameters can be partially visible near the home indicator. Additional split-view, accessibility text size, physical touch and Pencil checks remain open.
+
+The final draft assets downloaded successfully. Their SHA-256 digests matched GitHub's metadata. The verifier also confirmed the absence of a provisioning profile, embedded signing command and signature folder, plus a byte-identical Nova project.
+
+- RigForge-unsigned.ipa, 937761 bytes, SHA-256 `3e3e15abe1e1653853a4ee2f301d28632f0ac5921b9d283fc89d906133eb2a7d`
+- Original iPad-captures.zip, SHA-256 `be5113accdf935e2a1b3007623ebf2056e2f46106f50716b56588113d5d44271`

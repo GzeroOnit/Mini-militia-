@@ -19,3 +19,9 @@ A clean iPad may still require another computer for initial pairing or installin
 ## Local macOS checks
 
 Open RigForge.xcodeproj and choose the RigForge scheme with an iPad simulator. Use Product → Test and inspect attachments in the test report. The exact command-line build, test, result extraction and packaging commands are in .github/workflows/rigforge.yml. For direct device builds in Xcode select your own team and unique bundle ID.
+
+## Verify a downloaded build
+
+For an independently downloaded IPA run `python3 Tools/verify_ipa.py /path/to/RigForge-unsigned.ipa` from the matching source checkout. The checker validates the ZIP, bundled example, iPad-only platform, Mach-O arm64 device load command and absence of a provisioning profile or signature. The SHA-256 value applies to the inner IPA, not the Actions ZIP that contains it. A sideloading tool changes the file when it signs it.
+
+The delivery workflow can create a **draft** containing the IPA and simulator screenshots from a passing run. It checks that the application sources match that run. Drafts remain unpublished and require repository write access to view. Building and testing does not require publishing a release.
