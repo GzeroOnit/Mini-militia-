@@ -1,6 +1,6 @@
 # Limitations and release blockers
 
-- Native build and actual tablet interaction need verification. No device memory budget or 60 FPS claim. No simulator screenshots reviewed yet.
+- Unsigned device build and simulator test command passed. Actual tablet interaction needs verification. No device memory budget or 60 FPS claim. No simulator screenshots reviewed yet.
 - Local projects embed original raster pixels as base64, not the complete PSD source or layered effects. Large documents can have high peak memory during JSON coding or undo. One previous version survives. Recovery is manual. No checksum detects syntactically valid pixel corruption.
 - Only supported raster channels import. Group paths are decoded but lost on conversion. Replacing artwork assumes unchanged bounds and UV alignment. Renames and size changes require manual work. Keep copies.
 - Coarse adaptive meshes can bridge narrow holes. Vertex edits on rotated or warped parents use local offsets, so precise screen tracking may drift. Deformation can fold at extreme values. Reparenting can visibly move art.

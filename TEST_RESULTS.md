@@ -2,7 +2,7 @@
 
 ## Linux cloud machine
 
-Swift 6.1.2, Debian x86_64. The full SwiftPM XCTest run passed **24 tests**, 0 failures. This comprises 4 PSD, 5 mesh, 6 evaluator and validation, 5 persistence and undo, 2 interchange and expression, and 2 integrated asset tests. The separate Swift Testing discovery line reports zero because the suite uses XCTest. Reproduce with `swift test`.
+Swift 6.1.2, Debian x86_64. Both debug and release SwiftPM XCTest runs passed **24 tests**, 0 failures. This comprises 4 PSD, 5 mesh, 6 evaluator and validation, 5 persistence and undo, 2 interchange and expression, and 2 integrated asset tests. The separate Swift Testing discovery line reports zero because the suite uses XCTest. Reproduce with `swift test`.
 
 The Nova test uses the public RigCore operations for layered PSD decoding, mesh generation, hierarchy construction, blink, pupils, mouth, tilt, two-axis head movement, corner offsets, secondary hair motion and curve creation. It saves, discards and reloads the rig and checks poses, physics differences, editing and history. Orbit uses an unrelated PSD. These are programmatic acceptance checks. The artist-facing sequence on iPad remains untested.
 
@@ -24,7 +24,9 @@ These are Linux CPU timings for the initial engine. They exclude drawing, UI, de
 
 ## Apple platform
 
-Swift parsing and OpenStep project syntax checks passed locally. Native compilation, Metal captures, UI tests, actual screenshots, IPA integrity, signing and physical-device testing remain outstanding. See PROGRESS.md for Actions status. The Apple-only capture test is excluded from SwiftPM. It checks PNG mask alpha and draw order and decodes a short GIF. The UI suite opens Nova and captures the three workspaces in both orientations. Neither suite is counted among the local tests.
+[GitHub Actions build 50821434499](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50821434499) succeeded at f8d5cc2 on macos-15-intel. Xcode built the unsigned Release app for generic iOS. The workflow checked the iPhoneOS plist, iPad device family, Nova resource, arm64 executable header, device platform load command and IPA ZIP integrity. The [unsigned build](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50821434499/artifacts/17446347481) is an Actions ZIP containing an IPA.
+
+The iPad Simulator xcodebuild test step, screenshot extraction and [test artifact upload](https://github.com/GzeroOnit/Mini-militia-/actions/runs/50821434499/artifacts/17447800498) succeeded. The scheme includes RigCoreTests and RigForgeUITests. The Metal test skips if no GPU exists. No exact simulator test count or Metal-specific pass claimed without the result detail. Physical hardware performance, installation and Pencil behavior remain unverified.
 
 ## Large raster stress
 

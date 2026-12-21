@@ -128,6 +128,7 @@ struct ParameterSettings: View {
                         }
                     }
                     ForEach(s.rig.physics.filter { $0.output == p.id }) { spring in
+                        SpringEditor(s:s,spring:spring)
                         Button("Disconnect " + (s.rig.parameters.first {$0.id == spring.input}?.name ?? "spring")) {
                             s.checkpoint(); s.rig.physics.removeAll { $0.id == spring.id }
                         }
@@ -172,5 +173,31 @@ struct AxisPad: View {
                 s.dirty()
             })
         }.frame(width:106,height:96).accessibilityLabel(x.name+" and "+y.name)
+    }
+}
+
+private struct SpringEditor:View {
+    @ObservedObject var s:Studio
+    let spring:Spring
+    @State private var moving = false
+
+    private func adjust(_ label:String,_ field:WritableKeyPath<Spring,Double>,_ range:ClosedRange<Double>) -> some View {
+        let binding = Binding<Double>(get:{ spring[keyPath:field] },set:{ x in
+            guard let i = s.rig.physics.firstIndex(where:{$0.id == spring.id}) else { return }
+            if !moving { s.checkpoint(); moving = true }
+            s.rig.physics[i][keyPath:field] = x
+            s.dirty()
+        })
+        return VStack {
+            LabeledContent(label) { Text(spring[keyPath:field],format:.number.precision(.fractionLength(2))) }
+            Slider(value:binding,in:range,onEditingChanged:{ if !$0 { moving = false } })
+        }
+    }
+    var body:some View {
+        Group {
+            adjust("Frequency · Hz",\.frequency,0.1...10)
+            adjust("Damping",\.damping,0.01...2)
+            adjust("Gain · negative reverses motion",\.gain,-5...5)
+        }
     }
 }

@@ -30,18 +30,36 @@ struct Editor: View {
             VStack(spacing:1) {
                 bar
                 HStack(spacing:1) {
-                    if !focus && s.workspace != .preview { side(left,geo.size.width) }
-                    center
-                    if !focus && s.workspace != .preview { side(!left,geo.size.width) }
+                    if !focus && s.workspace == .model { side(left,geo.size.width) }
+                    if !focus && s.workspace == .animate && details && left { TrackInspector(s:s) }
+                    center(geo.size.width)
+                    if !focus && s.workspace == .animate && details && !left { TrackInspector(s:s) }
+                    if !focus && s.workspace == .model { side(!left,geo.size.width) }
                 }
                 if dock && !focus {
-                    if s.workspace == .model { Parameters(s:s).frame(height:156).background(Color.panel) }
-                    else { Timeline(s:s).frame(height:200).background(Color.panel) }
+                    if s.workspace == .model { Parameters(s:s).frame(height:144).background(Color.panel) }
+                    else { Timeline(s:s).frame(height:221).background(Color.panel) }
                 }
             }
         }
         .font(.system(size:14,weight:.medium)).background(Color.graphite)
         .disabled(s.busy)
+        .task(id: s.playing) {
+            let end = s.rig.duration, fps = s.rig.fps
+            guard s.playing else { return }
+            let start = ProcessInfo.processInfo.systemUptime - (s.time >= end ? 0 : s.time)
+            while s.playing && !Task.isCancelled {
+                let elapsed = ProcessInfo.processInfo.systemUptime - start
+                if !s.loop && elapsed >= end {
+                    s.time = end
+                    s.playing = false
+                    return
+                }
+                let position = elapsed.truncatingRemainder(dividingBy: end)
+                s.time = floor(position * fps) / fps
+                try? await Task.sleep(nanoseconds: UInt64(1_000_000_000 / min(60, max(1, fps))))
+            }
+        }
         .overlay { if s.busy { ProgressView().padding().background(.thickMaterial,in:RoundedRectangle(cornerRadius:10)) } }
         .onChange(of:phase) { _,p in if p != .active { s.playing = false; if s.status == "Edited" { s.save() } } }
         .onChange(of:s.workspace) { _,_ in s.playing = false; s.recording = false }
@@ -60,7 +78,7 @@ struct Editor: View {
     func pick(_ replace:Bool = false) { replacing = replace; importing = true }
     func render(_ animation:Bool) {
         var snapshot = s.rig
-        if !animation && s.workspace != .model {
+        if !animation && (s.workspace != .model || s.audition != nil) {
             snapshot.layers = s.frame
             snapshot.deformers = []; snapshot.poses = []
         }
@@ -88,11 +106,11 @@ struct Editor: View {
             Tool("Redo","arrow.uturn.forward") { s.redo() }.disabled(!s.history.canRedo).keyboardShortcut("z",modifiers:[.command,.shift])
             Spacer(minLength:0)
             ForEach(Workspace.allCases,id:\.self) { space in
-                Button { s.workspace = space } label: {
+                Button { s.workspace = space; focus = false } label: {
                     Text(space.rawValue).lineLimit(1).padding(.horizontal,12).frame(height:48)
-                        .foregroundStyle(s.workspace == space ? Color.mintInk : .secondary)
+                        .foregroundStyle(s.workspace == space ? Color.mintInk : Color(white:0.78))
                         .overlay(alignment:.bottom) { if s.workspace == space { Rectangle().fill(Color.mintInk).frame(height:2) } }
-                }
+                }.buttonStyle(.plain)
             }
             Spacer(minLength:0)
             Tool("Commands","magnifyingglass") { commands = true }.keyboardShortcut("k")
@@ -106,19 +124,25 @@ struct Editor: View {
             Menu {
                 Toggle("Left-handed layout",isOn:$left)
                 Toggle("Pencil-only drags",isOn:$pencil)
-                Toggle("Layers",isOn:$layers)
-                Toggle("Inspector",isOn:$details)
+                if s.workspace == .model { Toggle("Layers",isOn:$layers) }
+                if s.workspace != .preview { Toggle("Inspector",isOn:$details) }
                 Toggle("Bottom dock",isOn:$dock)
                 Button("Update artwork by name") { pick(true) }
             } label: { Image(systemName:"slider.horizontal.3").frame(width:44,height:44) }
+            if focus && s.workspace != .model {
+                Tool(s.playing ? "Pause" : "Play",s.playing ? "pause.fill" : "play.fill") { s.playing.toggle() }
+            }
             Tool("Focus","viewfinder",focus) { focus.toggle() }.keyboardShortcut("f")
         }.background(Color.panel)
     }
-    var center: some View {
+    func center(_ width:CGFloat) -> some View {
         VStack(spacing:0) {
-            if !focus {
+            if !focus && s.workspace == .model {
                 HStack(spacing:0) {
-                    Tool("Layers","sidebar.left",layers) { layers.toggle() }
+                    Tool("Layers",left ? "sidebar.right" : "sidebar.left",layers && (width >= 850 || !details)) {
+                        if width < 850 && details { details = false; layers = true }
+                        else { layers.toggle() }
+                    }
                     Spacer()
                     if s.workspace == .model {
                         ForEach(Mode.allCases,id:\.self) { mode in
@@ -126,7 +150,7 @@ struct Editor: View {
                         }
                     }
                     Spacer()
-                    Tool("Inspector","sidebar.right",details) { details.toggle() }
+                    Tool("Inspector",left ? "sidebar.left" : "sidebar.right",details) { details.toggle() }
                 }.background(Color.panel)
             }
             Stage(s:s,pencil:pencil)
@@ -143,6 +167,9 @@ struct Editor: View {
             if !focus {
                 HStack {
                     Button("\(Int(s.zoom*100))% · Fit") { s.fit += 1; s.zoom = 1 }
+                    if s.workspace == .animate {
+                        Tool("Motion inspector","list.bullet.rectangle",details) { details.toggle() }
+                    }
                     Spacer()
                     Text(s.url?.deletingPathExtension().lastPathComponent ?? "Untitled").lineLimit(1)
                     Text(s.status).foregroundStyle(.secondary)

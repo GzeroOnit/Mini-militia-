@@ -50,6 +50,7 @@ final class Studio: ObservableObject {
     @Published var url: URL?
     @Published var time = 0.0
     @Published var playing = false
+    @Published var loop = true
     @Published var paired:UUID?
     @Published var corner = false
     @Published var recording = false { didSet { if !recording { corner = false } } }

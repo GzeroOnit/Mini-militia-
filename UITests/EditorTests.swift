@@ -22,6 +22,22 @@ final class EditorTests: XCTestCase {
                 XCTAssertTrue(button.waitForExistence(timeout: 10), "Missing \(label)")
                 XCTAssertTrue(button.isHittable, "Obscured \(label)")
                 button.tap()
+                if label == "Model" && orientation == .portrait {
+                    app.buttons["Layers"].firstMatch.tap()
+                    XCTAssertTrue(app.staticTexts["PARTS"].waitForExistence(timeout: 5))
+                    app.buttons["Inspector"].firstMatch.tap()
+                }
+                if label == "Animate" {
+                    XCTAssertTrue(app.staticTexts["MOTION"].waitForExistence(timeout: 5))
+                }
+                if label == "Preview" {
+                    XCTAssertFalse(app.buttons["Layers"].firstMatch.exists)
+                    let next = app.buttons["Next frame"].firstMatch
+                    XCTAssertTrue(next.waitForExistence(timeout: 5))
+                    next.tap()
+                    XCTAssertTrue(app.staticTexts["F 1"].waitForExistence(timeout: 5))
+                    app.buttons["Previous frame"].firstMatch.tap()
+                }
                 let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
                 image.name = "\(orientation.isLandscape ? "Landscape" : "Portrait")-\(label)"
                 image.lifetime = .keepAlways

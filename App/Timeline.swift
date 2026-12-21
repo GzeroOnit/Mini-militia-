@@ -3,7 +3,6 @@ import RigCore
 
 struct Timeline: View {
     @ObservedObject var s: Studio
-    @State private var loop = true
     @State private var zoom = 1.0
     @State private var copied: Key?
     @State private var editing = false
@@ -37,24 +36,9 @@ struct Timeline: View {
             }
         }
         .font(.subheadline)
-        .frame(height: 200)
+        .frame(height: 221)
         .background(Color.panel)
-        .onDisappear { s.playing = false }
-        .task(id: s.playing) {
-            guard s.playing else { return }
-            let start = ProcessInfo.processInfo.systemUptime - (s.time >= end ? 0 : s.time)
-            while s.playing && !Task.isCancelled {
-                let elapsed = ProcessInfo.processInfo.systemUptime - start
-                if !loop && elapsed >= end {
-                    s.time = end
-                    s.playing = false
-                    return
-                }
-                let position = elapsed.truncatingRemainder(dividingBy: end)
-                s.time = floor(position * fps) / fps
-                try? await Task.sleep(nanoseconds: UInt64(1_000_000_000 / min(60, max(1, fps))))
-            }
-        }
+
     }
 
     private func seek(_ t: Double) {
@@ -69,7 +53,7 @@ struct Timeline: View {
                 s.playing.toggle()
             }.keyboardShortcut(.space, modifiers: [])
             Tool("Next frame", "forward.frame.fill") { seek(s.time + 1 / fps) }
-            Tool("Loop", "repeat", loop) { loop.toggle() }
+            Tool("Loop", "repeat", s.loop) { s.loop.toggle() }
             Text("F \(Int((s.time * fps).rounded()))").monospacedDigit().frame(minWidth: 54)
             Slider(value: Binding(get: { min(s.time,end) }, set: { seek($0) }), in: 0...end)
                 .accessibilityLabel("Scrub").padding(.horizontal, 8)
