@@ -1,0 +1,122 @@
+import SwiftUI
+import RigCore
+
+struct Parameters: View {
+    @ObservedObject var s: Studio
+    @State private var configuring = false
+    @State private var query = ""
+    func add(_ name:String) {
+        let p = Parameter(name:name)
+        s.checkpoint(); s.rig.parameters.append(p); s.axis = p.id; s.recording = false
+    }
+    var body: some View {
+        HStack(spacing:12) {
+            VStack(alignment:.leading,spacing:0) {
+                Menu {
+                    Button("Custom parameter") { add("Parameter \(s.rig.parameters.count+1)"); configuring = true }
+                    ForEach(["AngleX","AngleY","AngleZ","EyeLOpen","EyeROpen","EyeLSmile","EyeRSmile","EyeBallX","EyeBallY","BrowLY","BrowRY","MouthOpenY","MouthForm","BodyAngleX","BodyAngleY","BodyAngleZ","Breath"],id:\.self) { name in
+                        Button(name) { add("Param"+name) }
+                    }
+                } label: { Label("Parameter",systemImage:"plus").frame(height:44) }
+                Button("Edit range") { configuring = true }.frame(height:44).disabled(s.parameter == nil)
+                Button("Reset all") {
+                    s.recording = false
+                    for i in s.rig.parameters.indices {
+                        let value = s.rig.parameters[i].defaultValue
+                        s.rig.parameters[i].value = value
+                    }
+                    s.dirty()
+                }.frame(height:44)
+            }
+            Divider()
+            if s.rig.parameters.isEmpty {
+                Text("Add a parameter, select a layer and set a keyform to start rigging.").foregroundStyle(.secondary).frame(maxWidth:.infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing:0) {
+                        ForEach(s.rig.parameters) { p in track(p) }
+                    }
+                }
+            }
+            VStack(spacing:0) {
+                Button(s.recording ? "End posing" : "+ Keyform") {
+                    if s.recording { s.recording = false } else { s.keyPose() }
+                }.buttonStyle(.borderedProminent).frame(height:44)
+                Button("Three keys") {
+                    guard let i = s.parameter else { return }
+                    let p = s.rig.parameters[i]
+                    for v in [p.min,p.max,p.defaultValue] { s.rig.parameters[i].value = v; s.keyPose() }
+                    s.recording = false
+                }.frame(height:44)
+                Button("Delete key") {
+                    guard let i = s.parameter else { return }
+                    let p = s.rig.parameters[i]
+                    s.checkpoint()
+                    s.rig.poses.removeAll { $0.object == s.selection && $0.parameter == p.id && $0.value == p.value && $0.secondParameter == nil }
+                    s.recording = false
+                }.frame(height:44)
+            }.disabled(s.parameter == nil || (s.layer == nil && s.deformer == nil))
+        }.padding(.horizontal)
+        .sheet(isPresented:$configuring) {
+            if let i = s.parameter { ParameterSettings(s:s,p:s.rig.parameters[i]) }
+        }
+    }
+    func track(_ p:Parameter)->some View {
+        let poses = s.rig.poses.filter { $0.object == s.selection && $0.parameter == p.id && $0.secondParameter == nil }
+        let value = Binding<Double>(get:{p.value},set:{ v in
+            guard let i = s.rig.parameters.firstIndex(where:{$0.id == p.id}) else { return }
+            s.axis = p.id; s.recording = false; s.rig.parameters[i].value = min(p.max,max(p.min,v)); s.dirty()
+        })
+        return HStack {
+            Button(p.name) { s.axis = p.id; s.recording = false }.lineLimit(1).frame(width:134,height:48,alignment:.leading)
+                .foregroundStyle(s.axis == p.id ? Color.mintInk : .primary)
+            Slider(value:value,in:p.min...p.max)
+                .overlay(alignment:.bottomLeading) {
+                    GeometryReader { geo in
+                        ForEach(poses) { key in
+                            Circle().fill(Color.mintInk).frame(width:6,height:6)
+                                .position(x:14+(geo.size.width-28)*(key.value-p.min)/(p.max-p.min),y:geo.size.height)
+                        }
+                    }.allowsHitTesting(false)
+                }
+            TextField("Value",value:value,format:.number.precision(.fractionLength(2))).frame(width:68).monospacedDigit().textFieldStyle(.roundedBorder)
+        }.background(s.axis == p.id ? Color.raised : .clear)
+    }
+}
+struct ParameterSettings: View {
+    @ObservedObject var s:Studio
+    @State var p:Parameter
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Name",text:$p.name)
+                LabeledContent("Minimum") { TextField("Min",value:$p.min,format:.number) }
+                LabeledContent("Neutral") { TextField("Default",value:$p.defaultValue,format:.number) }
+                LabeledContent("Maximum") { TextField("Max",value:$p.max,format:.number) }
+                Section("Secondary motion · drive this parameter from") {
+                    ForEach(s.rig.parameters.filter { $0.id != p.id }) { input in
+                        Button(input.name) {
+                            s.checkpoint()
+                            s.rig.physics.removeAll { $0.output == p.id }
+                            s.rig.physics.append(Spring(input:input.id,output:p.id))
+                        }
+                    }
+                    ForEach(s.rig.physics.filter { $0.output == p.id }) { spring in
+                        Button("Disconnect " + (s.rig.parameters.first {$0.id == spring.input}?.name ?? "spring")) {
+                            s.checkpoint(); s.rig.physics.removeAll { $0.id == spring.id }
+                        }
+                    }
+                }
+            }.navigationTitle("Parameter").toolbar {
+                Button("Done") {
+                    if let i = s.rig.parameters.firstIndex(where:{$0.id == p.id}) {
+                        p.value = min(p.max,max(p.min,p.value))
+                        s.checkpoint(); s.rig.parameters[i] = p
+                    }
+                    dismiss()
+                }.disabled(p.min >= p.max || p.min < -1e6 || p.max > 1e6 || p.defaultValue < p.min || p.defaultValue > p.max || p.name.isEmpty)
+            }
+        }
+    }
+}

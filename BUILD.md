@@ -1,6 +1,6 @@
 # RigForge builds and installation
 
-The checked-in Xcode 16+ project targets iPadOS 17 or newer. The shared RigForge scheme includes a static Swift library, app, XCTest bundle and UI test bundle. Xcode automatically picks up Swift files inside Sources/RigCore, App, Tests/RigCoreTests and UITests. Keep Examples for bundled resources only, with unique filenames. No external packages or signing secrets are required. The root Swift package supports independent engine testing with `swift test`.
+The checked-in Xcode 16+ project targets iPadOS 17 or newer. The shared RigForge scheme includes a static Swift library, app, XCTest bundle and UI test bundle. Xcode automatically picks up Swift files inside Sources/RigCore, App, Tests/RigCoreTests and UITests. The app bundles Examples/Nova.rigforge. The test target bundles Examples/Nova.psd and Examples/Orbit.psd. No external packages or signing secrets are required. The root Swift package supports independent engine testing with `swift test`.
 
 ## Building on GitHub from an iPad
 

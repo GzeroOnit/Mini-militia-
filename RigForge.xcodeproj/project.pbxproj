@@ -96,12 +96,12 @@
 					};
 				};
 			};
-			buildConfigurationList = ABCD00000000000000000031;
+			buildConfigurationList = ABCD00000000000000000037;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (en, Base, );
-			mainGroup = ABCD0000000000000000002E;
-			productRefGroup = ABCD0000000000000000002D;
+			mainGroup = ABCD00000000000000000034;
+			productRefGroup = ABCD00000000000000000033;
 			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
@@ -134,7 +134,7 @@
 		ABCD00000000000000000010 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (ABCD0000000000000000002D, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		ABCD00000000000000000011 = {
@@ -180,7 +180,7 @@
 			buildPhases = (ABCD0000000000000000000E, ABCD0000000000000000000F, ABCD00000000000000000010, );
 			buildRules = ();
 			dependencies = (ABCD0000000000000000000D, );
-			fileSystemSynchronizedGroups = (ABCD00000000000000000008, ABCD0000000000000000002C, );
+			fileSystemSynchronizedGroups = (ABCD00000000000000000008, );
 			productName = RigForge;
 			productReference = ABCD00000000000000000009;
 			productType = "com.apple.product-type.application";
@@ -228,7 +228,7 @@
 		ABCD0000000000000000001C = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (ABCD0000000000000000002F, ABCD00000000000000000031, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		ABCD0000000000000000001D = {
@@ -348,22 +348,53 @@
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		ABCD0000000000000000002C = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Examples;
+			isa = PBXFileReference;
+			explicitFileType = file;
+			path = "Nova.rigforge";
 			sourceTree = "<group>";
 		};
 		ABCD0000000000000000002D = {
+			isa = PBXBuildFile;
+			fileRef = ABCD0000000000000000002C;
+		};
+		ABCD0000000000000000002E = {
+			isa = PBXFileReference;
+			explicitFileType = file;
+			path = "Nova.psd";
+			sourceTree = "<group>";
+		};
+		ABCD0000000000000000002F = {
+			isa = PBXBuildFile;
+			fileRef = ABCD0000000000000000002E;
+		};
+		ABCD00000000000000000030 = {
+			isa = PBXFileReference;
+			explicitFileType = file;
+			path = "Orbit.psd";
+			sourceTree = "<group>";
+		};
+		ABCD00000000000000000031 = {
+			isa = PBXBuildFile;
+			fileRef = ABCD00000000000000000030;
+		};
+		ABCD00000000000000000032 = {
+			isa = PBXGroup;
+			children = (ABCD0000000000000000002C, ABCD0000000000000000002E, ABCD00000000000000000030, );
+			path = Examples;
+			sourceTree = "<group>";
+		};
+		ABCD00000000000000000033 = {
 			isa = PBXGroup;
 			name = Products;
 			children = (ABCD00000000000000000001, ABCD00000000000000000009, ABCD00000000000000000016, ABCD00000000000000000022, );
 			sourceTree = "<group>";
 		};
-		ABCD0000000000000000002E = {
+		ABCD00000000000000000034 = {
 			isa = PBXGroup;
-			children = (ABCD00000000000000000000, ABCD00000000000000000008, ABCD00000000000000000015, ABCD00000000000000000021, ABCD0000000000000000002C, ABCD0000000000000000002D, );
+			children = (ABCD00000000000000000000, ABCD00000000000000000008, ABCD00000000000000000015, ABCD00000000000000000021, ABCD00000000000000000032, ABCD00000000000000000033, );
 			sourceTree = "<group>";
 		};
-		ABCD0000000000000000002F = {
+		ABCD00000000000000000035 = {
 			isa = XCBuildConfiguration;
 			name = Debug;
 			buildSettings = {
@@ -383,7 +414,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 			};
 		};
-		ABCD00000000000000000030 = {
+		ABCD00000000000000000036 = {
 			isa = XCBuildConfiguration;
 			name = Release;
 			buildSettings = {
@@ -401,9 +432,9 @@
 				VALIDATE_PRODUCT = YES;
 			};
 		};
-		ABCD00000000000000000031 = {
+		ABCD00000000000000000037 = {
 			isa = XCConfigurationList;
-			buildConfigurations = (ABCD0000000000000000002F, ABCD00000000000000000030, );
+			buildConfigurations = (ABCD00000000000000000035, ABCD00000000000000000036, );
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
