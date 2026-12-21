@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      RUN: ${{ inputs.run || '50821434499' }}
+      RUN: ${{ inputs.run || '50825480222' }}
       GH_REPO: ${{ github.repository }}
     steps:
       - name: Check build provenance
