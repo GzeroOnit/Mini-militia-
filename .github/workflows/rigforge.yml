@@ -10,10 +10,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ipad:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Resolve dependencies and select iPad
@@ -29,9 +29,10 @@ jobs:
           PY
       - name: Build unsigned arm64 device application
         run: |
+          set -o pipefail
           xcodebuild -project RigForge.xcodeproj -scheme RigForge -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" \
-            CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
+            CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build 2>&1 | tee "$RUNNER_TEMP/device.log"
           mkdir Payload
           ditto "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/RigForge.app" Payload/RigForge.app
           plutil -lint Payload/RigForge.app/Info.plist
@@ -41,16 +42,29 @@ jobs:
           unzip -tq RigForge-unsigned.ipa
       - name: Run XCTest and capture iPad workspaces
         run: |
+          set -o pipefail
           xcodebuild test -project RigForge.xcodeproj -scheme RigForge -configuration Debug \
             -destination "platform=iOS Simulator,id=$IPAD" -parallel-testing-enabled NO \
-            -resultBundlePath TestResults.xcresult
+            -resultBundlePath TestResults.xcresult 2>&1 | tee "$RUNNER_TEMP/sim.log"
+      - name: Report Xcode diagnostics in check annotations
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+          for file in pathlib.Path(os.environ["RUNNER_TEMP"]).glob("*.log"):
+              if file.name not in ("device.log", "sim.log"): continue
+              lines = file.read_text(errors="replace").splitlines()
+              relevant = [x for x in lines if re.search(r"error:|failed:|fatal error|failed \(|Test Failure|XCTAssert|timed out", x, re.I)]
+              for x in list(dict.fromkeys(relevant or lines[-12:]))[:10]:
+                  print("::error::" + x[:1200].replace("%", "%25"))
+          PY
       - name: Extract test attachments
         if: always()
         run: |
           if [[ -d TestResults.xcresult ]]; then
             xcrun xcresulttool export attachments --path TestResults.xcresult --output-path Screenshots
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: RigForge-test-results
@@ -58,7 +72,7 @@ jobs:
             TestResults.xcresult
             Screenshots
           include-hidden-files: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: RigForge-unsigned
           path: RigForge-unsigned.ipa
