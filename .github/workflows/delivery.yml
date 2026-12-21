@@ -26,6 +26,9 @@ jobs:
           [[ "$RUN" =~ ^[0-9]+$ ]]
           sha=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq 'select(.conclusion=="success" and .head_branch=="rigforge" and .event=="push" and .path==".github/workflows/rigforge.yml")|.head_sha')
           [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+          # Only prepare the current commit when it has exactly the tested app sources.
+          gh api "repos/$GH_REPO/compare/$sha...$GITHUB_SHA" > compare.json
+          jq -e '.status == "ahead" and (.files|length < 300) and all(.files[]; (.filename|startswith(".github/workflows/")) or (.filename|endswith(".md")))' compare.json
           echo "SHA=$sha" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v7
         with:
@@ -43,6 +46,6 @@ jobs:
           cd ../..
           ipa=RigForge-unsigned/RigForge-unsigned.ipa
           unzip -tq "$ipa"
-          gh release create --repo "$GH_REPO" "rigforge-build-$RUN" --target "$SHA" --draft --title "RigForge · iPad test build $RUN" \
+          gh release create --repo "$GH_REPO" "rigforge-build-$RUN" --target "$GITHUB_SHA" --draft --title "RigForge · iPad test build $RUN" \
             --notes "Development build from $SHA. Unsigned arm64 iPadOS app and simulator captures. Requires signing. Physical iPad validation outstanding." \
             "$ipa" iPad-captures.zip 2>diagnostics || { head -c 800 diagnostics | sed "s|^|::error::|"; exit 1; }
