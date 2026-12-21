@@ -1,0 +1,48 @@
+name: Prepare RigForge draft
+on:
+  push:
+    branches: [rigforge]
+    paths: ['.github/workflows/delivery.yml']
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Successful RigForge iPad run ID
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      RUN: ${{ inputs.run || '50821434499' }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check build provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          sha=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq 'select(.conclusion=="success" and .head_branch=="rigforge" and .event=="push" and .path==".github/workflows/rigforge.yml")|.head_sha')
+          [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ env.RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: RigForge-*
+      - name: Collect iPad captures and unsigned device build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eo pipefail
+          trap 'echo "::error::Draft preparation failed on line $LINENO"' ERR
+          cd RigForge-test-results/Screenshots
+          find . -type f -iname '*.png' -print0 | xargs -0 zip -j ../../iPad-captures.zip
+          cd ../..
+          ipa=RigForge-unsigned/RigForge-unsigned.ipa
+          unzip -tq "$ipa"
+          gh release create "rigforge-build-$RUN" --target "$SHA" --draft --title "RigForge · iPad test build $RUN" \
+            --notes "Development build from $SHA. Unsigned arm64 iPadOS app and simulator captures. Requires signing. Physical iPad validation outstanding." \
+            "$ipa" iPad-captures.zip

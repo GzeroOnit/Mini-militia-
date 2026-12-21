@@ -2,6 +2,7 @@ name: RigForge iPad
 on:
   push:
     branches: [rigforge]
+    paths-ignore: ["**.md", ".github/workflows/delivery.yml"]
   workflow_dispatch:
 permissions:
   contents: read
