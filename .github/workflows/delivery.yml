@@ -43,6 +43,6 @@ jobs:
           cd ../..
           ipa=RigForge-unsigned/RigForge-unsigned.ipa
           unzip -tq "$ipa"
-          gh release create "rigforge-build-$RUN" --target "$SHA" --draft --title "RigForge · iPad test build $RUN" \
+          gh release create --repo "$GH_REPO" "rigforge-build-$RUN" --target "$SHA" --draft --title "RigForge · iPad test build $RUN" \
             --notes "Development build from $SHA. Unsigned arm64 iPadOS app and simulator captures. Requires signing. Physical iPad validation outstanding." \
-            "$ipa" iPad-captures.zip
+            "$ipa" iPad-captures.zip 2>diagnostics || { head -c 800 diagnostics | sed "s|^|::error::|"; exit 1; }
