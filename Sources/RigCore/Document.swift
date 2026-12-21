@@ -36,7 +36,11 @@ public enum ProjectFile {
     private struct Header: Decodable { var formatVersion: Int? }
     public static func save(_ rig: Rig, to url: URL) throws {
         try rig.validate()
-        var data = try JSONEncoder().encode(rig)
+        let encoder = JSONEncoder()
+        // Transparent and white artwork can contain millions of base64 slashes.
+        // JSON does not require escaping those, and older readers accept either form.
+        encoder.outputFormatting = .withoutEscapingSlashes
+        var data = try encoder.encode(rig)
         data.insert(contentsOf: "\"formatVersion\":1,".utf8, at: 1)
         if FileManager.default.fileExists(atPath: url.path) {
             try Data(contentsOf: url, options: .mappedIfSafe).write(to: backup(url), options: .atomic)

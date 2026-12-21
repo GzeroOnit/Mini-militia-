@@ -8,7 +8,7 @@ Push to the rigforge branch with Actions enabled and a GitHub-hosted macOS runne
 
 The workflow builds Release for generic iOS, validates the arm64 slice and iOS platform, and packages Payload/RigForge.app. A separate Debug build runs XCTest on an installed iPad simulator, preferring the tenth generation. Find the result bundle and extracted attachments under **RigForge-test-results** when available. The workspace test checks button access and captures screenshots for human review. It does not certify visual quality, physical Pencil behavior or hardware performance.
 
-After a passing run, download **RigForge-unsigned** and tap the downloaded ZIP in Files to extract RigForge-unsigned.ipa. Keep the IPA itself intact. No simulator binary belongs in the IPA.
+The unsigned artifact uploads after device validation. Check the separate simulator test outcome before installing. To obtain the build, download **RigForge-unsigned** and tap the downloaded ZIP in Files to extract RigForge-unsigned.ipa. Keep the IPA itself intact. No simulator binary belongs in the IPA.
 
 ## Installing without a computer
 

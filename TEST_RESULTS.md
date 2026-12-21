@@ -25,3 +25,7 @@ These are Linux CPU timings for the initial engine. They exclude drawing, UI, de
 ## Apple platform
 
 Swift parsing and OpenStep project syntax checks passed locally. Native compilation, Metal captures, UI tests, actual screenshots, IPA integrity, signing and physical-device testing remain outstanding. See PROGRESS.md for Actions status. The Apple-only capture test is excluded from SwiftPM. It checks PNG mask alpha and draw order and decodes a short GIF. The UI suite opens Nova and captures the three workspaces in both orientations. Neither suite is counted among the local tests.
+
+## Large raster stress
+
+Build and run `swiftc -O Sources/RigCore/*.swift Tools/Stress/main.swift -o /tmp/stress && /tmp/stress`. A synthetic 4096 × 4096 white frame with a transparent center passed exact pixel and mesh round trip with 12,672 vertices. Omitting optional JSON slash escapes reduced the file from 171,543,082 to 90,453,205 bytes. The process peak RSS dropped from 446,548 KiB to 357,064 KiB on Linux. This highly repetitive sample is an extreme case, not a typical compression estimate. All 24 debug tests passed again.

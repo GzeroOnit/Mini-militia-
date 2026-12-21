@@ -33,13 +33,42 @@ jobs:
           xcodebuild -project RigForge.xcodeproj -scheme RigForge -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" \
             CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build 2>&1 | tee "$RUNNER_TEMP/device.log"
+      - name: Validate iPad binary and package IPA
+        run: |
+          set -eo pipefail
+          trap 'echo "::error::IPA packaging failed on line $LINENO ($BASH_COMMAND)"' ERR
           mkdir Payload
           ditto "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/RigForge.app" Payload/RigForge.app
           plutil -lint Payload/RigForge.app/Info.plist
-          xcrun lipo -verify_arch arm64 Payload/RigForge.app/RigForge
-          xcrun vtool -show-build Payload/RigForge.app/RigForge | grep -E 'platform IOS$'
+          xcrun lipo -info Payload/RigForge.app/RigForge
+          xcrun vtool -show-build Payload/RigForge.app/RigForge
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib,struct
+          app = Path("Payload/RigForge.app")
+          info = plistlib.loads((app/"Info.plist").read_bytes())
+          assert info["CFBundleSupportedPlatforms"] == ["iPhoneOS"]
+          assert 2 in info["UIDeviceFamily"]
+          assert (app/"Nova.rigforge").is_file()
+          binary = (app/info["CFBundleExecutable"]).read_bytes()
+          magic, cpu, _, kind, count = struct.unpack_from("<5I", binary)
+          assert (magic,cpu,kind) == (0xfeedfacf,0x0100000c,2), "Expected thin arm64 Mach-O executable"
+          offset = 32
+          platforms = []
+          for _ in range(count):
+              command,size = struct.unpack_from("<II",binary,offset)
+              if command == 0x32:
+                  platforms.append(struct.unpack_from("<I",binary,offset+8)[0])
+              offset += size
+          assert platforms == [2], f"Expected LC_BUILD_VERSION for iOS device, received {platforms}"
+          PY
           ditto -c -k --keepParent Payload RigForge-unsigned.ipa
           unzip -tq RigForge-unsigned.ipa
+      - uses: actions/upload-artifact@v6
+        with:
+          name: RigForge-unsigned
+          path: RigForge-unsigned.ipa
+          if-no-files-found: error
       - name: Run XCTest and capture iPad workspaces
         run: |
           set -o pipefail
@@ -55,6 +84,7 @@ jobs:
               if file.name not in ("device.log", "sim.log"): continue
               lines = file.read_text(errors="replace").splitlines()
               relevant = [x for x in lines if re.search(r"error:|failed:|fatal error|failed \(|Test Failure|XCTAssert|timed out", x, re.I)]
+              if not relevant and any("SUCCEEDED **" in x for x in lines): continue
               for x in list(dict.fromkeys(relevant or lines[-12:]))[:10]:
                   print("::error::" + x[:1200].replace("%", "%25"))
           PY
@@ -72,8 +102,3 @@ jobs:
             TestResults.xcresult
             Screenshots
           include-hidden-files: true
-      - uses: actions/upload-artifact@v6
-        with:
-          name: RigForge-unsigned
-          path: RigForge-unsigned.ipa
-          if-no-files-found: error
