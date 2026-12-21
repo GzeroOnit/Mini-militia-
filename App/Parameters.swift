@@ -18,7 +18,7 @@ struct Parameters: View {
                         Button(name) { add("Param"+name) }
                     }
                 } label: { Label("Parameter",systemImage:"plus").frame(height:44) }
-                Button("Edit range") { configuring = true }.frame(height:44).disabled(s.parameter == nil)
+                Button("Edit range") { s.recording = false; configuring = true }.frame(height:44).disabled(s.parameter == nil)
                 Button("Reset all") {
                     s.recording = false
                     for i in s.rig.parameters.indices {
@@ -29,6 +29,15 @@ struct Parameters: View {
                 }.frame(height:44)
             }
             Divider()
+            if let i = s.parameter, let y = s.otherAxis {
+                VStack(spacing:0) {
+                    AxisPad(s:s,x:s.rig.parameters[i],y:y)
+                    Button(s.corner ? "End corner" : "Edit corner") {
+                        if s.corner { s.recording = false }
+                        else { s.corner = true; s.recording = true }
+                    }.frame(height:44).disabled(!s.corner && !atCorner(s.rig.parameters[i],y))
+                }
+            }
             if s.rig.parameters.isEmpty {
                 Text("Add a parameter, select a layer and set a keyform to start rigging.").foregroundStyle(.secondary).frame(maxWidth:.infinity)
             } else {
@@ -60,6 +69,10 @@ struct Parameters: View {
         .sheet(isPresented:$configuring) {
             if let i = s.parameter { ParameterSettings(s:s,p:s.rig.parameters[i]) }
         }
+    }
+    func atCorner(_ x:Parameter,_ y:Parameter)->Bool {
+        guard s.layer != nil || s.deformer != nil else { return false }
+        return [x,y].allSatisfy { ($0.value == $0.min || $0.value == $0.max) && $0.value != $0.defaultValue }
     }
     func track(_ p:Parameter)->some View {
         let poses = s.rig.poses.filter { $0.object == s.selection && $0.parameter == p.id && $0.secondParameter == nil }
@@ -94,6 +107,12 @@ struct ParameterSettings: View {
                 LabeledContent("Minimum") { TextField("Min",value:$p.min,format:.number) }
                 LabeledContent("Neutral") { TextField("Default",value:$p.defaultValue,format:.number) }
                 LabeledContent("Maximum") { TextField("Max",value:$p.max,format:.number) }
+                Section("Pair horizontal axis with") {
+                    Picker("Vertical axis",selection:$s.paired) {
+                        Text("None").tag(nil as UUID?)
+                        ForEach(s.rig.parameters.filter { $0.id != p.id }) { q in Text(q.name).tag(Optional(q.id)) }
+                    }
+                }
                 Section("Secondary motion · drive this parameter from") {
                     ForEach(s.rig.parameters.filter { $0.id != p.id }) { input in
                         Button(input.name) {
@@ -118,5 +137,32 @@ struct ParameterSettings: View {
                 }.disabled(p.min >= p.max || p.min < -1e6 || p.max > 1e6 || p.defaultValue < p.min || p.defaultValue > p.max || p.name.isEmpty)
             }
         }
+    }
+}
+
+struct AxisPad: View {
+    @ObservedObject var s: Studio
+    let x: Parameter
+    let y: Parameter
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack(alignment:.topLeading) {
+                Rectangle().fill(Color.graphite)
+                Rectangle().fill(Color.raised).frame(width:1).offset(x:w/2)
+                Rectangle().fill(Color.raised).frame(height:1).offset(y:h/2)
+                Circle().fill(Color.mintInk).frame(width:12,height:12)
+                    .position(x:w*(x.value-x.min)/(x.max-x.min),y:h*(y.max-y.value)/(y.max-y.min))
+            }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance:0).onChanged { g in
+                guard let i = s.rig.parameters.firstIndex(where:{$0.id == x.id}),
+                      let j = s.rig.parameters.firstIndex(where:{$0.id == y.id}) else { return }
+                s.recording = false
+                let u = min(1,max(0,g.location.x/w)), v = min(1,max(0,g.location.y/h))
+                s.rig.parameters[i].value = u == 1 ? x.max : x.min+u*(x.max-x.min)
+                s.rig.parameters[j].value = v == 1 ? y.min : y.max-v*(y.max-y.min)
+                s.dirty()
+            })
+        }.frame(width:106,height:96).accessibilityLabel(x.name+" and "+y.name)
     }
 }

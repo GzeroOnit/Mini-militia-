@@ -8,6 +8,13 @@ final class EditorTests: XCTestCase {
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
+        let projects = app.buttons["Projects"]
+        XCTAssertTrue(projects.waitForExistence(timeout: 15))
+        projects.tap()
+        let example = app.buttons["OpenExample"].firstMatch
+        XCTAssertTrue(example.waitForExistence(timeout: 15))
+        example.tap()
+        XCTAssertTrue(app.staticTexts["Saved"].waitForExistence(timeout: 20))
         for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
             XCUIDevice.shared.orientation = orientation
             for label in ["Model", "Animate", "Preview"] {

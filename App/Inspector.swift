@@ -13,6 +13,16 @@ private struct NumericControl: View {
     @State private var sliding = false
     @FocusState private var focused: Bool
 
+    init(title: String, value: Double, range: ClosedRange<Double>, slider: Bool = false,
+         checkpoint: @escaping () -> Void, update: @escaping (Double) -> Void) {
+        self.title = title
+        self.value = value
+        self.range = range
+        self.slider = slider
+        self.checkpoint = checkpoint
+        self.update = update
+    }
+
     private var text: String {
         value.formatted(.number.grouping(.never).precision(.fractionLength(0...3)))
     }
@@ -76,7 +86,7 @@ struct Inspector: View {
                 header("Tools")
                 NumericControl(title: "Brush radius", value: s.radius, range: 1...512,
                                slider: true, checkpoint: {}) { s.radius = $0 }
-                stepControl
+                if s.layer == nil { stepControl }
             }
             .font(.subheadline).padding(.horizontal, 14).padding(.vertical, 10)
             .id(s.selection)
@@ -136,7 +146,7 @@ struct Inspector: View {
             Toggle("Visible", isOn: layerBinding(layer, \.visible)).frame(minHeight: 44)
             Toggle("Lock edits", isOn: layerBinding(layer, \.locked)).frame(minHeight: 44)
             VStack(alignment: .leading, spacing: 5) {
-                opacityControl(layer)
+                opacityControl(layer).disabled(s.corner)
                 HStack {
                     Text("Order \(index + 1)").monospacedDigit()
                     Spacer()
@@ -159,6 +169,7 @@ struct Inspector: View {
                 if recordingPose(layer.id) != nil { poseControls(layer.id) }
                 Divider()
                 header("Topology")
+                stepControl
                 if s.rig.poses.contains(where: { $0.object == layer.id }) {
                     Text("Keyforms depend on this vertex layout. Edit the pose with Vertex or Brush.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -228,6 +239,8 @@ struct Inspector: View {
                     s.message = "A warp cannot be parented to one of its children."
                     return
                 }
+                do { try copy.validate() }
+                catch { s.message = error.localizedDescription; return }
                 s.checkpoint()
                 s.rig = copy
             })) {
@@ -245,14 +258,13 @@ struct Inspector: View {
     private func recordingPose(_ object: UUID) -> Pose? {
         guard s.recording, s.workspace == .model, let i = s.parameter else { return nil }
         let p = s.rig.parameters[i]
-        return s.rig.pose(object: object, parameter: p.id, value: p.value)
+        return s.editingPose(object,p)
     }
 
     private func record(_ id: UUID, _ key: WritableKeyPath<Pose,Double>, _ value: Double) {
         guard var pose = recordingPose(id) else { return }
         pose[keyPath:key] = value
-        s.rig.setPose(object:id, parameter:pose.parameter, value:pose.value, offsets:pose.offsets,
-                      angle:pose.angle, translation:pose.translation, opacity:pose.opacity)
+        s.write(pose)
         s.dirty()
     }
 

@@ -69,6 +69,15 @@ struct Editor: View {
             return { s.share = file }
         }
     }
+    func exchange(_ motion:Bool) {
+        let rig = s.rig
+        s.run {
+            let data = try motion ? Interchange.motion(rig) : Interchange.expression(rig)
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(motion ? "RigForge.motion3.json" : "RigForge.exp3.json")
+            try data.write(to:file,options:.atomic)
+            return { s.share = file }
+        }
+    }
     var bar: some View {
         HStack(spacing:0) {
             Tool("Projects","square.grid.2x2") { library = true }
@@ -91,6 +100,8 @@ struct Editor: View {
                 Button("Share editable project") { s.save(sharing:true) }
                 Button("Transparent PNG") { render(false) }
                 Button("Animated GIF") { render(true) }
+                Button("Parameter motion · motion3.json") { exchange(true) }
+                Button("Model values · exp3.json") { exchange(false) }
             } label: { Image(systemName:"square.and.arrow.up").frame(width:44,height:44) }
             Menu {
                 Toggle("Left-handed layout",isOn:$left)

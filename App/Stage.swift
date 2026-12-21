@@ -161,9 +161,9 @@ final class Board: UIView, UIGestureRecognizerDelegate {
         }
         if s.recording, let i = s.parameter {
             let a = s.rig.parameters[i]
-            var pose = s.rig.pose(object:id,parameter:a.id,value:a.value)
+            var pose = s.editingPose(id,a)
             apply(&pose.offsets)
-            s.rig.setPose(object:id,parameter:a.id,value:a.value,offsets:pose.offsets,angle:pose.angle,translation:pose.translation,opacity:pose.opacity)
+            s.write(pose)
         } else if let i = s.layer {
             var mesh = s.rig.layers[i].mesh; apply(&mesh.vertices)
             if mesh.isValid { s.rig.layers[i].mesh = mesh }

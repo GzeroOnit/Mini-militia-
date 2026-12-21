@@ -46,7 +46,27 @@ final class Studio: ObservableObject {
     @Published var url: URL?
     @Published var time = 0.0
     @Published var playing = false
-    @Published var recording = false
+    @Published var paired:UUID?
+    @Published var corner = false
+    @Published var recording = false { didSet { if !recording { corner = false } } }
+    var otherAxis:Parameter? { rig.parameters.first { $0.id == paired && $0.id != axis } }
+    func editingPose(_ object:UUID, _ p:Parameter) -> Pose {
+        var pose = rig.pose(object:object,parameter:p.id,value:p.value)
+        guard corner,let y = otherAxis else { return pose }
+        let zeros = Array(repeating:Point(x:0,y:0),count:pose.offsets.count)
+        pose = rig.poses.first { $0.object == object && $0.parameter == p.id && $0.secondParameter == y.id && $0.value == p.value && $0.secondValue == y.value } ?? Pose(object:object,parameter:p.id,value:p.value)
+        if pose.offsets.isEmpty { pose.offsets = zeros }
+        pose.secondParameter = y.id; pose.secondValue = y.value
+        return pose
+    }
+    func write(_ pose:Pose) {
+        if let second = pose.secondParameter {
+            rig.setCorner(object:pose.object,x:pose.parameter,y:second,xValue:pose.value,yValue:pose.secondValue,offsets:pose.offsets,angle:pose.angle,translation:pose.translation)
+        } else {
+            rig.setPose(object:pose.object,parameter:pose.parameter,value:pose.value,offsets:pose.offsets,angle:pose.angle,translation:pose.translation,opacity:pose.opacity)
+        }
+        dirty()
+    }
     @Published var radius = 90.0
     @Published var step = 48
     @Published var fit = 0
@@ -121,6 +141,7 @@ final class Studio: ObservableObject {
         guard let id = selection, let i = parameter else { return }
         checkpoint()
         let p = rig.parameters[i]
+        corner = false
         let pose = rig.pose(object:id,parameter:p.id,value:p.value)
         rig.setPose(object:id,parameter:p.id,value:p.value,offsets:pose.offsets,angle:pose.angle,translation:pose.translation,opacity:pose.opacity)
         recording = true
@@ -132,12 +153,12 @@ final class Studio: ObservableObject {
                 let update = try operation()
                 DispatchQueue.main.async { self.busy = false; update() }
             } catch {
-                DispatchQueue.main.async { self.busy = false; self.message = String(describing:error) }
+                DispatchQueue.main.async { self.busy = false; self.message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
             }
         }
     }
     func open(_ paths:[URL], replace:Bool = false) {
-        let density = step
+        let density = step, current = rig
         run {
             var imported = [Layer](), warnings = [String]()
             var w = 0, h = 0
@@ -159,8 +180,14 @@ final class Studio: ObservableObject {
                     var layer = Layer(name:name,rgba:bytes,width:width,height:height,mesh:mesh)
                     layer.opacity = alpha; layer.visible = visible; imported.append(layer)
                 }
+                if path.lastPathComponent.hasSuffix(".exp3.json") {
+                    guard paths.count == 1 else { throw CocoaError(.fileReadInvalidFileName) }
+                    let updated = try Interchange.applying(data,to:current)
+                    return { self.checkpoint(); self.rig = updated; self.workspace = .model }
+                }
                 if ext == "psd" {
                     let psd = try PSD.decode(data)
+                    guard max(psd.width,psd.height) <= 16384 && psd.layers.allSatisfy({max($0.width,$0.height) <= 16384}) else { throw CocoaError(.fileReadTooLarge) }
                     warnings += psd.warnings
                     w = psd.width; h = psd.height
                     for l in psd.layers { add(l.name,l.rgba,l.x,l.y,l.width,l.height,l.opacity,l.visible) }

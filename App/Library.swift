@@ -164,6 +164,7 @@ struct Library: View {
                             dismiss()
                         }
                     } label: { Cover(path: path) }
+                    .accessibilityIdentifier(sample ? "OpenExample" : path.lastPathComponent)
                     .buttonStyle(.plain)
                     HStack {
                         if bin {
