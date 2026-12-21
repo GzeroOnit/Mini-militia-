@@ -21,7 +21,7 @@ final class Board: UIView, UIGestureRecognizerDelegate {
     var lastFit = -1
     var vertex: Int?
     var last = CGPoint.zero
-    let edit = UIPanGestureRecognizer()
+    let edit = Stroke()
     var frameLayers = [Layer]()
     var controls = [CGPoint]()
     init(_ studio: Studio) {
@@ -45,6 +45,7 @@ final class Board: UIView, UIGestureRecognizerDelegate {
         edit.maximumNumberOfTouches = 1
         edit.addTarget(self,action:#selector(drag))
         addGestureRecognizer(edit)
+        addInteraction(UIContextMenuInteraction(delegate:self))
         for n in 1...3 {
             let tap = UITapGestureRecognizer(target:self,action:#selector(tapped))
             tap.numberOfTouchesRequired = n; addGestureRecognizer(tap)
@@ -152,7 +153,7 @@ final class Board: UIView, UIGestureRecognizerDelegate {
             if s.mode == .select { return 1 }
             if s.mode == .mesh { return i == vertex ? 1 : 0 }
             let q = controls[i].applying(matrix.inverted())
-            return pow(max(0,1-hypot(q.x-p.x,q.y-p.y)/s.radius),2)
+            return pow(max(0,1-hypot(q.x-p.x,q.y-p.y)/s.radius),s.falloff)*edit.pressure*s.strength
         }
         func apply(_ array:inout [Point]) {
             for i in array.indices where i < controls.count {
@@ -171,5 +172,34 @@ final class Board: UIView, UIGestureRecognizerDelegate {
             apply(&s.rig.deformers[i].offsets)
         }
         s.dirty()
+    }
+}
+
+extension Board:UIContextMenuInteractionDelegate {
+    func contextMenuInteraction(_ interaction:UIContextMenuInteraction,configurationForMenuAtLocation location:CGPoint) -> UIContextMenuConfiguration? {
+        guard s.workspace == .model,let i = s.layer,!s.rig.layers[i].locked else { return nil }
+        let l = s.rig.layers[i]
+        func distance(_ v:Int)->Double { hypot(location.x-controls[v].x,location.y-controls[v].y) }
+        let nearest = controls.indices.min { distance($0) < distance($1) }
+        let near = nearest.flatMap { distance($0) <= 32 ? $0 : nil }
+        return UIContextMenuConfiguration(identifier:nil,previewProvider:nil) { [weak self] _ in
+            guard let self else { return nil }
+            var items:[UIMenuElement] = []
+            func command(_ title:String,_ operation:@escaping (inout Mesh)->Bool) -> UIAction {
+                UIAction(title:title) { [weak self] _ in
+                    guard let state = self?.s,let index = state.layer,state.selection == l.id else { return }
+                    var mesh = state.rig.layers[index].mesh
+                    guard operation(&mesh) else { state.message = "This edit would break the mesh boundary or invert a triangle."; return }
+                    state.checkpoint()
+                    state.rig.layers[index].mesh = mesh
+                }
+            }
+            if let v = near,!self.s.rig.poses.contains(where:{$0.object == l.id}) {
+                items.append(command("Remove interior vertex") { $0.remove(v) })
+                items.append(command("Smooth vertex") { $0.smooth([v],strength:0.6) })
+            }
+            items.append(UIAction(title:"Wrap in deformer") { [weak self] _ in self?.s.createGroup() })
+            return UIMenu(title:l.name,children:items)
+        }
     }
 }

@@ -24,3 +24,23 @@ final class InterchangeTests:XCTestCase {
         XCTAssertThrowsError(try Interchange.applying(exp,to:rig))
     }
 }
+
+extension InterchangeTests {
+    func testSparseExpressionSurvivesRenameAndRoundTrip() throws {
+        var rig = Rig()
+        rig.parameters = [Parameter(name:"Eye"),Parameter(name:"Breath")]
+        rig.parameters[0].value = 1
+        rig.captureExpression("Surprise")
+        rig.parameters[0].name = "Brow"
+        rig.parameters[0].value = 0
+        rig.parameters[1].value = 0.25
+        let loaded = try JSONDecoder().decode(Rig.self,from:JSONEncoder().encode(rig))
+        try loaded.validate()
+        let preset = try XCTUnwrap(loaded.expressions?.first)
+        let mixed = loaded.applying(preset,strength:0.8)
+        XCTAssertEqual(mixed.parameters.map(\.value),[0.8,0.25])
+        XCTAssertEqual(loaded.parameters[0].value,0)
+        rig.parameters.removeFirst()
+        XCTAssertThrowsError(try rig.validate())
+    }
+}

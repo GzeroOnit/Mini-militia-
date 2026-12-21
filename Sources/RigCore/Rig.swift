@@ -191,6 +191,7 @@ public struct Rig: Codable, Sendable {
     public var deformers: [Deformer] = []
     public var poses: [Pose] = []
     public var physics: [Spring] = []
+    public var expressions: [ExpressionPreset]?
     public var duration = 3.0, fps = 24.0
 
     public init() {}
@@ -509,6 +510,12 @@ public extension Rig {
                   abs(pose.angle) < 1e7, parameterIDs.contains(pose.parameter),
                   pose.secondParameter.map(parameterIDs.contains) ?? true else {
                 throw InvalidRig("A pose no longer matches its geometry or parameter.")
+            }
+        }
+        for preset in expressions ?? [] {
+            try checkID(preset.id)
+            guard preset.targets.allSatisfy({ parameterIDs.contains($0.key) && $0.value.isFinite }) else {
+                throw InvalidRig("Unknown expression parameter.")
             }
         }
         for spring in physics {

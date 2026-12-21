@@ -213,10 +213,20 @@
 			target = ABCD00000000000000000007;
 			targetProxy = ABCD00000000000000000018;
 		};
-		ABCD0000000000000000001A = {
+		ABCDF1000000000000000001 = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = "App/Renderer.swift";
+            sourceTree = SOURCE_ROOT;
+        };
+        ABCDF1000000000000000002 = {
+            isa = PBXBuildFile;
+            fileRef = ABCDF1000000000000000001;
+        };
+        ABCD0000000000000000001A = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (ABCDF1000000000000000002, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		ABCD0000000000000000001B = {

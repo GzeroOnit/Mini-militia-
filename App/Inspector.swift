@@ -83,9 +83,14 @@ struct Inspector: View {
                         .foregroundStyle(.secondary).padding(.vertical, 8)
                 }
                 Divider()
+                if s.workspace == .model && !s.rig.parameters.isEmpty {
+                    Expressions(s:s)
+                }
                 header("Tools")
                 NumericControl(title: "Brush radius", value: s.radius, range: 1...512,
                                slider: true, checkpoint: {}) { s.radius = $0 }
+                NumericControl(title:"Strength", value:s.strength,range:0.01...1,slider:true,checkpoint:{}) { s.strength = $0 }
+                NumericControl(title:"Falloff", value:s.falloff,range:0.25...5,slider:true,checkpoint:{}) { s.falloff = $0 }
                 if s.layer == nil { stepControl }
             }
             .font(.subheadline).padding(.horizontal, 14).padding(.vertical, 10)

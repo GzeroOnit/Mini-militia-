@@ -37,6 +37,10 @@ enum Mode: String, CaseIterable { case select = "Move", mesh = "Vertex", add = "
 
 final class Studio: ObservableObject {
     @Published var rig = Rig()
+    @Published var audition:ExpressionPreset?
+    @Published var weight = 1.0
+    @Published var strength = 1.0
+    @Published var falloff = 2.0
     @Published var selection: UUID?
     @Published var axis: UUID?
     @Published var workspace = Workspace.model
@@ -77,7 +81,10 @@ final class Studio: ObservableObject {
     var layer: Int? { rig.layers.firstIndex { $0.id == selection } }
     var deformer: Int? { rig.deformers.firstIndex { $0.id == selection } }
     var parameter: Int? { rig.parameters.firstIndex { $0.id == axis } }
-    var frame: [Layer] { rig.evaluated(time: workspace == .model ? nil : time) }
+    var frame: [Layer] {
+        if workspace == .model, let e = audition { return rig.applying(e,strength:weight).evaluated() }
+        return rig.evaluated(time: workspace == .model ? nil : time)
+    }
     var folder: URL { FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0] }
     private let queue = DispatchQueue(label:"forge.documents",qos:.utility)
     private var pending: DispatchWorkItem?
@@ -120,7 +127,7 @@ final class Studio: ObservableObject {
     }
     func install(_ project: Rig, at path: URL) {
         if status == "Edited" { save() }
-        playing = false; time = 0; history = History(); rig = project
+        audition = nil; paired = nil; playing = false; time = 0; history = History(); rig = project
         recording = false; selection = rig.layers.last?.id; axis = rig.parameters.first?.id
         url = path; workspace = .model; mode = .select; fit += 1
         if FileManager.default.fileExists(atPath:path.path) { status = "Saved" } else { save() }
@@ -192,7 +199,7 @@ final class Studio: ObservableObject {
                     w = psd.width; h = psd.height
                     for l in psd.layers { add(l.name,l.rgba,l.x,l.y,l.width,l.height,l.opacity,l.visible) }
                 } else {
-                    guard let image = UIImage(data:data)?.cgImage, image.width*image.height <= 16777216 else { throw CocoaError(.fileReadCorruptFile) }
+                    guard let image = UIImage(data:data)?.cgImage, max(image.width,image.height) <= 16384, image.width*image.height <= 16777216 else { throw CocoaError(.fileReadCorruptFile) }
                     w = image.width; h = image.height
                     var bytes = Data(count:w*h*4)
                     try bytes.withUnsafeMutableBytes { (buf:UnsafeMutableRawBufferPointer) in
