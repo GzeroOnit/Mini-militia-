@@ -124,7 +124,7 @@ struct ParameterSettings: View {
                         Button(input.name) {
                             s.checkpoint()
                             s.rig.physics.removeAll { $0.output == p.id }
-                            s.rig.physics.append(Spring(input:input.id,output:p.id))
+                            s.rig.physics.append(RigCore.Spring(input:input.id,output:p.id))
                         }
                     }
                     ForEach(s.rig.physics.filter { $0.output == p.id }) { spring in
@@ -178,10 +178,10 @@ struct AxisPad: View {
 
 private struct SpringEditor:View {
     @ObservedObject var s:Studio
-    let spring:Spring
+    let spring:RigCore.Spring
     @State private var moving = false
 
-    private func adjust(_ label:String,_ field:WritableKeyPath<Spring,Double>,_ range:ClosedRange<Double>) -> some View {
+    private func adjust(_ label:String,_ field:WritableKeyPath<RigCore.Spring,Double>,_ range:ClosedRange<Double>) -> some View {
         let binding = Binding<Double>(get:{ spring[keyPath:field] },set:{ x in
             guard let i = s.rig.physics.firstIndex(where:{$0.id == spring.id}) else { return }
             if !moving { s.checkpoint(); moving = true }
