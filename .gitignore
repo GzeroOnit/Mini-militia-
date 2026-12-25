@@ -1,0 +1,8 @@
+.test/
+.work/
+.cache/
+out/
+**/.godot/
+*.pyc
+__pycache__/
+.DS_Store
