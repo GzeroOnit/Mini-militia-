@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game.gd" id="1"]
+[ext_resource type="Script" path="res://sky.gd" id="2"]
+[ext_resource type="Script" path="res://roof.gd" id="3"]
+[ext_resource type="Script" path="res://runner.gd" id="4"]
+[ext_resource type="SpriteFrames" path="res://actor.tres" id="5"]
+[ext_resource type="Script" path="res://pad.gd" id="6"]
+
+[sub_resource type="CapsuleShape2D" id="Runner"]
+radius = 15.0
+height = 60.0
+
+[sub_resource type="RectangleShape2D" id="Roof0"]
+size = Vector2(295, 270)
+
+[sub_resource type="RectangleShape2D" id="Roof1"]
+size = Vector2(210, 270)
+
+[sub_resource type="RectangleShape2D" id="Roof2"]
+size = Vector2(220, 270)
+
+[sub_resource type="RectangleShape2D" id="Roof3"]
+size = Vector2(215, 270)
+
+[sub_resource type="RectangleShape2D" id="Roof4"]
+size = Vector2(250, 270)
+
+[sub_resource type="RectangleShape2D" id="Roof5"]
+size = Vector2(380, 270)
+
+[node name="Skyline" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -5
+
+[node name="Sky" type="Node2D" parent="Backdrop"]
+script = ExtResource("2")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(480,270)
+
+[node name="Roof0" type="StaticBody2D" parent="."]
+position = Vector2(147.5, 510)
+script = ExtResource("3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Roof0"]
+shape = SubResource("Roof0")
+
+[node name="Roof1" type="StaticBody2D" parent="."]
+position = Vector2(460.0, 441)
+script = ExtResource("3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Roof1"]
+shape = SubResource("Roof1")
+
+[node name="Roof2" type="StaticBody2D" parent="."]
+position = Vector2(735.0, 371)
+script = ExtResource("3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Roof2"]
+shape = SubResource("Roof2")
+
+[node name="Roof3" type="StaticBody2D" parent="."]
+position = Vector2(1012.5, 445)
+script = ExtResource("3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Roof3"]
+shape = SubResource("Roof3")
+
+[node name="Roof4" type="StaticBody2D" parent="."]
+position = Vector2(1305.0, 391)
+script = ExtResource("3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Roof4"]
+shape = SubResource("Roof4")
+
+[node name="Roof5" type="StaticBody2D" parent="."]
+position = Vector2(1685.0, 469)
+script = ExtResource("3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Roof5"]
+shape = SubResource("Roof5")
+
+[node name="Runner" type="CharacterBody2D" parent="."]
+position = Vector2(76, 326)
+script = ExtResource("4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Runner"]
+shape = SubResource("Runner")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Runner"]
+position = Vector2(5, -1)
+scale = Vector2(0.375, 0.375)
+sprite_frames = ExtResource("5")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Pad" type="Node2D" parent="HUD"]
+script = ExtResource("6")
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 32
+offset_top = 24
+offset_right = 192
+offset_bottom = 57
+theme_override_colors/font_color = Color(0.55, 0.94, 0.87, 1)
+theme_override_font_sizes/font_size = 22
+text = "SKYLINE"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Message" type="Label" parent="HUD"]
+offset_left = 192
+offset_top = 24
+offset_right = 768
+offset_bottom = 57
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "Collect six sparks   ·   Jump near each edge"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 792
+offset_top = 24
+offset_right = 928
+offset_bottom = 57
+theme_override_colors/font_color = Color(1, 0.79, 0.4, 1)
+theme_override_font_sizes/font_size = 22
+text = "00   /   06"
+horizontal_alignment = 2
+vertical_alignment = 1

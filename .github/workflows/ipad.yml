@@ -2,7 +2,7 @@ name: Harbor iPad
 on:
   push:
     branches: [ipad-editor]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', '.github/workflows/delivery.yml', 'tools/**', 'tests/projects/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [device, simulator]
+        target: [device, simulator, debug]
     runs-on: macos-26
     timeout-minutes: 160
     env:
@@ -32,8 +32,8 @@ jobs:
       - uses: actions/cache/restore@v5
         with:
           path: .cache/${{ matrix.target }}
-          key: ios48-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ios48-${{ matrix.target }}-
+          key: ios472-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ios472-${{ matrix.target }}-
       - name: Build Godot editor
         run: |
           set -eo pipefail
@@ -42,8 +42,30 @@ jobs:
         if: always()
         with:
           path: .cache/${{ matrix.target }}
-          key: ios48-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Compiler diagnostics
+          key: ios472-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Link and validate app
+        run: |
+          set -eo pipefail
+          bash scripts/package.sh "$TARGET" 2>&1 | tee package.log
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Harbor-${{ matrix.target }}
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            out/Harbor-*.ipa
+            out/Simulator.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: symbols-${{ matrix.target }}
+          compression-level: 0
+          path: out/Harbor.dSYM.zip
+      - name: iPad project manager, save, reopen and Play
+        if: matrix.target == 'simulator'
+        run: |
+          set -eo pipefail
+          bash tests/simulator/run.sh out/Harbor.app out/simulator-results 2>&1 | tee probe.log
+      - name: Compiler and simulator diagnostics
         if: failure()
         run: |
           python3 - <<'PY'
@@ -51,14 +73,15 @@ jobs:
           import re
           for p in Path('.').glob('*.log'):
               lines=p.read_text(errors='replace').splitlines()
-              errors=[x for x in lines if re.search(r'error:|ERROR:|Error:|undefined symbol|scons: \*\*\*|Exception:',x,re.I)]
-              for line in list(dict.fromkeys(errors or lines[-8:]))[:10]:
+              errors=[x for x in lines if re.search(r'error:|ERROR:|Error:|undefined symbol|scons: \*\*\*|Exception:|referenced from:',x,re.I)]
+              for line in list(dict.fromkeys(errors or lines[-8:]))[:12]:
                   print('::error::'+line[:950].replace('%','%25'))
           PY
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: engine-${{ matrix.target }}
+          name: diagnostics-${{ matrix.target }}
           path: |
-            engine.log
-            .work/godot/bin/libgodot.ios.editor*.a
+            *.log
+            out/dependencies.txt
+            out/simulator-results
