@@ -12,13 +12,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          run-id: 51964780461
+          run-id: 51968424807
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          name: Harbor-device
+          name: captures
           path: evidence
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          unzip -tq evidence/Harbor-device.ipa
+          zip -qr captures.zip evidence
           find evidence -name '*.json' | head -20 | sed 's/^/::notice::/'
-          gh release create "harbor-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title 'Harbor unsigned iPad build' --notes 'Run 51964780461. Unverified on device. Requires signing.' evidence/Harbor-device.ipa
+          gh release create "harbor-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title 'Harbor simulator screenshots' --notes 'Run 51968424807. Unverified on device. Requires signing.' captures.zip
