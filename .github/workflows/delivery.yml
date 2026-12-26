@@ -1,0 +1,24 @@
+name: Collect Harbor builds
+on:
+  push:
+    branches: [ipad-editor]
+    paths: ['.github/workflows/delivery.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: 51964780461
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          name: diagnostics-simulator
+          path: evidence
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          zip -qr evidence.zip evidence
+          find evidence -name '*.json' | head -20 | sed 's/^/::notice::/'
+          gh release create "harbor-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title 'Harbor simulator diagnostics' --notes 'Run 51964780461' evidence.zip
