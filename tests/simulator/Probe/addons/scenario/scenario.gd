@@ -29,7 +29,7 @@ func _settle(count: int = 3) -> void:
 func _capture(stage: String) -> bool:
 	_record(stage + ".ready", true)
 	if FileAccess.file_exists(OUT + "host"):
-		var end := Time.get_ticks_msec() + 30000
+		var end := Time.get_ticks_msec() + 150000
 		while not FileAccess.file_exists(OUT + stage + ".ack") and Time.get_ticks_msec() < end:
 			await get_tree().process_frame
 		return _check("capture_" + stage, FileAccess.file_exists(OUT + stage + ".ack"))

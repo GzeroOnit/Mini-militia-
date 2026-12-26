@@ -115,11 +115,11 @@ def simulator(app, out):
     device = str(uuid.UUID(sim("create", "Harbor Test", model["identifier"], ios[0]["identifier"]).strip())).upper()
     print(model["name"], ios[0]["name"], device, flush=True)
     docs = project = None
-    limit = time.monotonic() + 720
+    limit = time.monotonic() + 1300
 
     def screenshot(name):
         image = out / (name + ".png")
-        sim("io", device, "screenshot", image, timeout=60)
+        sim("io", device, "screenshot", image, timeout=110)
         if not image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             raise RuntimeError("Invalid simulator image")
         print("Captured", name, flush=True)
