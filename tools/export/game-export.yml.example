@@ -1,0 +1,44 @@
+# Optional manual workflow. Copy into .github/workflows/game-export.yml to enable.
+name: Export Godot game
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Directory containing project.godot in this repository
+        required: true
+        default: Examples/Skyline
+        type: string
+      target:
+        description: Game build
+        required: true
+        default: pck
+        type: choice
+        options: [pck, web, windows, linux, android, all]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          lfs: true
+      - name: Prepare Android tools
+        if: inputs.target == 'android' || inputs.target == 'all'
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          sdkmanager 'build-tools;36.1.0'
+          test -x "$ANDROID_HOME/platform-tools/adb"
+      - name: Import and export the game with Godot 4.7.2
+        env:
+          GAME: ${{ inputs.project }}
+          TARGET: ${{ inputs.target }}
+        run: python3 tools/export/export.py -- "$GAME" "$TARGET" "$RUNNER_TEMP/game-exports"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: game-${{ inputs.target }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/game-exports/*.zip
+          if-no-files-found: error
+          compression-level: 0
