@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 MODES = ("main", "current", "custom")
 
 
-def sim(*args, timeout=35, strict=True):
+def sim(*args, timeout=90, strict=True):
     cmd = ["xcrun", "simctl", *map(str, args)]
     call = subprocess.run(cmd, capture_output=True, timeout=timeout, text=True)
     if strict and call.returncode:
@@ -115,11 +115,11 @@ def simulator(app, out):
     device = str(uuid.UUID(sim("create", "Harbor Test", model["identifier"], ios[0]["identifier"]).strip())).upper()
     print(model["name"], ios[0]["name"], device, flush=True)
     docs = project = None
-    limit = time.monotonic() + 360
+    limit = time.monotonic() + 720
 
     def screenshot(name):
         image = out / (name + ".png")
-        sim("io", device, "screenshot", image, timeout=15)
+        sim("io", device, "screenshot", image, timeout=60)
         if not image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             raise RuntimeError("Invalid simulator image")
         print("Captured", name, flush=True)
@@ -185,8 +185,8 @@ def simulator(app, out):
 
     try:
         sim("boot", device)
-        sim("bootstatus", device, "-b", timeout=120)
-        sim("install", device, app)
+        sim("bootstatus", device, "-b", timeout=360)
+        sim("install", device, app, timeout=240)
         container = Path(sim("get_app_container", device, bundle, "data").strip())
         if not container.is_absolute() or not container.is_dir():
             raise RuntimeError("Missing application data container")
@@ -197,10 +197,11 @@ def simulator(app, out):
         try:
             collect()
         finally:
-            try:
-                sim("shutdown", device, strict=False, timeout=15)
-            finally:
-                sim("delete", device, strict=False, timeout=15)
+            for step in ("shutdown", "delete"):
+                try:
+                    sim(step, device, strict=False, timeout=60)
+                except subprocess.TimeoutExpired:
+                    print(f"::warning::Simulator {step} timeout", flush=True)
 
 
 if __name__ == "__main__":

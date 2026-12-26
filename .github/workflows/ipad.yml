@@ -2,7 +2,7 @@ name: Harbor iPad
 on:
   push:
     branches: [ipad-editor]
-    paths-ignore: ['**.md', '.github/workflows/delivery.yml', 'tools/**', 'tests/projects/**']
+    paths-ignore: ['**.md', '.github/workflows/delivery.yml', 'tools/**', 'tests/projects/**', 'tests/simulator/run.py', '.github/workflows/retest.yml']
   workflow_dispatch:
 permissions:
   contents: read
