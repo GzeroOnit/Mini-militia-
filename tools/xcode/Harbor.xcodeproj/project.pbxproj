@@ -1,0 +1,236 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		E0492DBB72C6B134BD0635AC = {
+			isa = PBXFileReference;
+			name = native;
+			lastKnownFileType = folder;
+			path = "../../native";
+			sourceTree = "SOURCE_ROOT";
+		};
+		FE228A298BD9635FC50B0B3A = {
+			isa = PBXFileReference;
+			name = input;
+			lastKnownFileType = folder;
+			path = "../../input";
+			sourceTree = "SOURCE_ROOT";
+		};
+		7E2BDC8F2DCE2EA2236A33F4 = {
+			isa = PBXFileReference;
+			name = patches;
+			lastKnownFileType = folder;
+			path = "../../patches";
+			sourceTree = "SOURCE_ROOT";
+		};
+		E10B52B08D3FDA978296C054 = {
+			isa = PBXFileReference;
+			name = scripts;
+			lastKnownFileType = folder;
+			path = "../../scripts";
+			sourceTree = "SOURCE_ROOT";
+		};
+		D21E4F75D32C3C41F670E16F = {
+			isa = PBXFileReference;
+			name = runtime;
+			lastKnownFileType = folder;
+			path = "../../runtime";
+			sourceTree = "SOURCE_ROOT";
+		};
+		597C20CE7900226C3FD682CC = {
+			isa = PBXFileReference;
+			name = Examples;
+			lastKnownFileType = folder;
+			path = "../../Examples";
+			sourceTree = "SOURCE_ROOT";
+		};
+		C6F9EF17464B356847E7FDD0 = {
+			isa = PBXFileReference;
+			name = tests;
+			lastKnownFileType = folder;
+			path = "../../tests";
+			sourceTree = "SOURCE_ROOT";
+		};
+		B70BFB027A8EF3EC4AB07A53 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.script.python";
+			path = "build.py";
+			sourceTree = "SOURCE_ROOT";
+		};
+		801D46835A8AEE4EBA56246C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.script.python";
+			path = "generate.py";
+			sourceTree = "SOURCE_ROOT";
+		};
+		B335630551682C19A781AFEB = {
+			isa = PBXFileReference;
+			lastKnownFileType = "net.daringfireball.markdown";
+			path = "README.md";
+			sourceTree = "SOURCE_ROOT";
+		};
+		AD936FCBED631FA67E05C3EA = {
+			isa = PBXGroup;
+			children = (E0492DBB72C6B134BD0635AC, FE228A298BD9635FC50B0B3A, 7E2BDC8F2DCE2EA2236A33F4, E10B52B08D3FDA978296C054, D21E4F75D32C3C41F670E16F, 597C20CE7900226C3FD682CC, C6F9EF17464B356847E7FDD0, B70BFB027A8EF3EC4AB07A53, 801D46835A8AEE4EBA56246C, B335630551682C19A781AFEB);
+			sourceTree = "<group>";
+		};
+		1376692C997EDAE084E616CF = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = iphoneos;
+				ARCHS = arm64;
+				TARGETED_DEVICE_FAMILY = 2;
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+			};
+		};
+		18686BAFA8D98A1089F6992A = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = iphoneos;
+				ARCHS = arm64;
+				TARGETED_DEVICE_FAMILY = 2;
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+			};
+		};
+		04740650AC7C1D08F26D496D = {
+			isa = XCConfigurationList;
+			buildConfigurations = (1376692C997EDAE084E616CF, 18686BAFA8D98A1089F6992A);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		263A4DBE41488FB87214B003 = {
+			isa = PBXLegacyTarget;
+			buildConfigurationList = 04740650AC7C1D08F26D496D;
+			buildArgumentsString = "python3 build.py device";
+			buildToolPath = "/usr/bin/env";
+			buildWorkingDirectory = "$(SRCROOT)";
+			passBuildSettingsInEnvironment = 1;
+			dependencies = ();
+			buildPhases = ();
+			name = "Harbor Device";
+			productName = "Harbor Device";
+		};
+		695D27ECF044697A0657493E = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				SDKROOT = iphonesimulator;
+				SUPPORTED_PLATFORMS = iphonesimulator;
+				ARCHS = arm64;
+				TARGETED_DEVICE_FAMILY = 2;
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+			};
+		};
+		878FA2D3825C6985A4E5729D = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				SDKROOT = iphonesimulator;
+				SUPPORTED_PLATFORMS = iphonesimulator;
+				ARCHS = arm64;
+				TARGETED_DEVICE_FAMILY = 2;
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+			};
+		};
+		14A1E652E131521C052B3C68 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (695D27ECF044697A0657493E, 878FA2D3825C6985A4E5729D);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		608C5951CA670ED3FBF52FE0 = {
+			isa = PBXLegacyTarget;
+			buildConfigurationList = 14A1E652E131521C052B3C68;
+			buildArgumentsString = "python3 build.py simulator";
+			buildToolPath = "/usr/bin/env";
+			buildWorkingDirectory = "$(SRCROOT)";
+			passBuildSettingsInEnvironment = 1;
+			dependencies = ();
+			buildPhases = ();
+			name = "Harbor Simulator";
+			productName = "Harbor Simulator";
+		};
+		F5C5B0452C0433A7B571CA72 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = iphoneos;
+				ARCHS = arm64;
+				TARGETED_DEVICE_FAMILY = 2;
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+			};
+		};
+		ABF3C83839642BCE99E812FB = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = iphoneos;
+				ARCHS = arm64;
+				TARGETED_DEVICE_FAMILY = 2;
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+			};
+		};
+		493D591BD24D3EEC96A8FE68 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (F5C5B0452C0433A7B571CA72, ABF3C83839642BCE99E812FB);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0B8E9E995D8D77F1E4770F0F = {
+			isa = PBXLegacyTarget;
+			buildConfigurationList = 493D591BD24D3EEC96A8FE68;
+			buildArgumentsString = "python3 build.py debug";
+			buildToolPath = "/usr/bin/env";
+			buildWorkingDirectory = "$(SRCROOT)";
+			passBuildSettingsInEnvironment = 1;
+			dependencies = ();
+			buildPhases = ();
+			name = "Harbor Debug";
+			productName = "Harbor Debug";
+		};
+		73EBF6644258C120893E685D = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+			};
+		};
+		0B0C687DF8B6B8DC790B519C = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+			};
+		};
+		AAB2723FF2C8E6D1C298C1E4 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (73EBF6644258C120893E685D, 0B0C687DF8B6B8DC790B519C);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4813494D137E1631BBA301D5 = {
+			isa = PBXProject;
+			buildConfigurationList = AAB2723FF2C8E6D1C298C1E4;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = AD936FCBED631FA67E05C3EA;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (263A4DBE41488FB87214B003, 608C5951CA670ED3FBF52FE0, 0B8E9E995D8D77F1E4770F0F);
+		};
+	};
+	rootObject = 4813494D137E1631BBA301D5;
+}

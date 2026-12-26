@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Scheme version="1.7">
+  <BuildAction parallelizeBuildables="NO" buildImplicitDependencies="NO">
+    <BuildActionEntries>
+      <BuildActionEntry buildForRunning="YES" buildForTesting="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
+        <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="0B8E9E995D8D77F1E4770F0F" BuildableName="Harbor Debug" BlueprintName="Harbor Debug" ReferencedContainer="container:Harbor.xcodeproj" />
+      </BuildActionEntry>
+    </BuildActionEntries>
+  </BuildAction>
+</Scheme>

@@ -68,3 +68,73 @@ replace('platform/ios/main_ios.mm','ios_crash_reporter_install();', '''extern vo
     ios_crash_reporter_install();''')
 shutil.copy(repo/'native/harbor.mm',root/'platform/ios')
 replace('platform/ios/SCsub','    "device_metrics.mm",','    "harbor.mm",\n    "device_metrics.mm",')
+
+# Limit both size and count. The preview HashMap iterates in insertion order.
+preview = 'editor/inspector/editor_resource_preview.cpp'
+replace(preview, 'cache[p_path] = item;', '''#ifdef IOS_ENABLED
+        const int profile = EDITOR_GET("interface/ipad/performance");
+        const unsigned limit = profile == 0 ? 64 : (profile == 1 ? 160 : 320);
+        while (cache.size() >= limit) {
+            const String oldest = cache.begin()->key;
+            cache.erase(oldest);
+        }
+#endif
+        cache[p_path] = item;''')
+file = root / preview
+text = file.read_text()
+anchor = 'thumbnail_size *= EDSCALE;'
+assert text.count(anchor) == 2
+file.write_text(text.replace(anchor, '''#ifdef IOS_ENABLED
+    const int profile = EDITOR_GET("interface/ipad/performance");
+    if (profile == 0) thumbnail_size = MIN(thumbnail_size, 40);
+    if (profile == 2) thumbnail_size = MAX(thumbnail_size, 80);
+#endif
+    thumbnail_size *= EDSCALE;'''))
+
+replace('editor/editor_log.h','void clear();','''void clear();
+#ifdef IOS_ENABLED
+    String diagnostic_text() const {
+        String result;
+        for (const LogMessage &entry : messages) {
+            result += entry.text;
+            if (entry.count > 1) result += " (x" + itos(entry.count) + ")";
+            result += "\\n";
+        }
+        return result;
+    }
+#endif''')
+replace('editor/editor_node.h','PROJECT_PACK_AS_ZIP,','''PROJECT_PACK_AS_ZIP,
+#ifdef IOS_ENABLED
+        HARBOR_STORAGE,
+        HARBOR_LOG,
+#endif''')
+replace('editor/editor_node.cpp','project_menu->add_item(TTRC("Pack Project as ZIP..."), PROJECT_PACK_AS_ZIP);',
+    '''project_menu->add_item(TTRC("Pack Project as ZIP..."), PROJECT_PACK_AS_ZIP);
+#ifdef IOS_ENABLED
+    project_menu->add_item(TTRC("Storage and Thumbnails..."), HARBOR_STORAGE);
+    project_menu->add_item(TTRC("Save Output Log to Files"), HARBOR_LOG);
+#endif''')
+replace('editor/editor_node.cpp','case PROJECT_EXPORT: {\n\t\t\tproject_export->popup_export();',
+    '''#ifdef IOS_ENABLED
+        case HARBOR_STORAGE: {
+            extern void harbor_storage(const char *);
+            harbor_storage(EditorPaths::get_singleton()->get_cache_dir().utf8().get_data());
+        } break;
+        case HARBOR_LOG: {
+            const String folder = OS::get_singleton()->get_system_dir(OS::SYSTEM_DIR_DOCUMENTS).path_join("Diagnostics");
+            if (DirAccess::make_dir_recursive_absolute(folder) != OK) {
+                ERR_PRINT("Could not create the Diagnostics folder.");
+                break;
+            }
+            const String target_path = folder.path_join("Output-" + itos(OS::get_singleton()->get_ticks_usec()) + ".txt");
+            Ref<FileAccess> out_log = FileAccess::open(target_path, FileAccess::WRITE);
+            if (out_log.is_null() || !out_log->store_string(log->diagnostic_text())) {
+                ERR_PRINT("Could not save the Output log. Check storage space.");
+                break;
+            }
+            out_log->close();
+            EditorToaster::get_singleton()->popup_str(TTR("Output log saved in Files under Harbor / Diagnostics."));
+        } break;
+#endif
+        case PROJECT_EXPORT: {
+            project_export->popup_export();''')

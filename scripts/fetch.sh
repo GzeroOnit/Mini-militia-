@@ -31,3 +31,4 @@ tar xzf ".work/$port.tar.gz" --strip-components=1 -C ".work/$port"
 )
 python3 patches/harbor.py .work/godot
 python3 input/apply.py .work/godot
+python3 patches/play.py .work/godot

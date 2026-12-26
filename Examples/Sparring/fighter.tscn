@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://actor.tres" id="1"]
+[ext_resource type="Script" path="res://fighter.gd" id="2"]
+[sub_resource type="RectangleShape2D" id="Body"]
+size = Vector2(60, 140)
+[sub_resource type="RectangleShape2D" id="Fist"]
+size = Vector2(95, 26)
+
+[node name="Fighter" type="CharacterBody2D"]
+script = ExtResource("2")
+collision_layer = 2
+collision_mask = 3
+
+[node name="Body" type="CollisionShape2D" parent="."]
+shape = SubResource("Body")
+
+[node name="Actor" type="AnimatedSprite2D" parent="."]
+position = Vector2(16, -2)
+sprite_frames = ExtResource("1")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Body")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("Fist")

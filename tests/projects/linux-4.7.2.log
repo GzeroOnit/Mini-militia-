@@ -1,0 +1,55 @@
+4.7.2.stable.official.ed1daf0bf
+>> Skyline
+PASS Gravity lands on a StaticBody2D
+PASS Touch to run
+PASS Collect first spark
+PASS Two-finger running jump
+PASS Land on second roof then stop
+PASS Collect second spark
+PASS Checkpoint recovers a fall
+PASS Simulated pause clears held touch
+PASS Finish all rooftops with touch controls
+CHECKS 9 FAILED 0
+PASS 40 scene create/free cycles, Godot tracked memory at cycle 5 27027365.0 bytes, at 40 27030765.0 bytes
+>> Sparring
+PASS Idle animation state
+PASS Walk animation
+PASS Guard shrinks hurtbox
+PASS Jump animation
+PASS Strike transitions into hit reaction
+PASS One hit per strike then recovery
+PASS Crouch avoids attack hitbox
+CHECKS 7 FAILED 0
+>> Observatory
+PASS Active 3D camera and lighting
+PASS GLB imported with two surfaces and material
+PASS GLB animation changes transform
+PASS RigidBody3D collided with floor
+PASS Touch impulse launches orb
+CHECKS 5 FAILED 0
+>> FirstScene
+PASS EditorInterface wrote Sprite2D
+PASS Desktop Play/Stop main
+PASS Desktop Play/Stop current
+PASS Desktop Play/Stop custom
+PASS GDScript printed kite angle
+PASS Imported SVG sprite
+PASS Original desktop scene coordinates
+PASS Kite emits 45 degree turn signal
+PASS Pack modified desktop scene
+PASS Save scene
+PASS Reopen editor-created scene in fresh process
+PASS Texture 0 imported
+PASS Texture 1 imported
+PASS Texture 2 imported
+PASS Texture 3 imported
+PASS Texture 4 imported
+PASS Texture 5 imported
+PASS Texture 6 imported
+PASS Texture 7 imported
+CHECKS 14 FAILED 0
+PASS reopened modified standard tscn files
+PASS GDScript language server completed Node2D.position
+PASS expected Parse Error
+PASS expected Invalid access of index
+All automated project checks passed.
