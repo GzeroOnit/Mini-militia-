@@ -14,11 +14,11 @@ jobs:
         with:
           run-id: 51964780461
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          name: diagnostics-simulator
+          name: Harbor-device
           path: evidence
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          zip -qr evidence.zip evidence
+          unzip -tq evidence/Harbor-device.ipa
           find evidence -name '*.json' | head -20 | sed 's/^/::notice::/'
-          gh release create "harbor-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title 'Harbor simulator diagnostics' --notes 'Run 51964780461' evidence.zip
+          gh release create "harbor-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title 'Harbor unsigned iPad build' --notes 'Run 51964780461. Unverified on device. Requires signing.' evidence/Harbor-device.ipa
