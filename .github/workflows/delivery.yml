@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          run-id: 51968424807
+          run-id: 52075994751
           github-token: ${{ secrets.GITHUB_TOKEN }}
           name: captures
           path: evidence
@@ -21,4 +21,4 @@ jobs:
         run: |
           zip -qr captures.zip evidence
           find evidence -name '*.json' | head -20 | sed 's/^/::notice::/'
-          gh release create "harbor-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title 'Harbor simulator screenshots' --notes 'Run 51968424807. Unverified on device. Requires signing.' captures.zip
+          gh release create "harbor-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title 'Harbor simulator screenshots' --notes 'Run 52075994751. Unverified on device. Requires signing.' captures.zip
