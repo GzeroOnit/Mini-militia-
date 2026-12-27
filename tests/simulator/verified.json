@@ -1,0 +1,43 @@
+{
+  "checks": {
+    "capture_editor": true,
+    "capture_play": true,
+    "capture_stopped": true,
+    "close_level": true,
+    "create_level": true,
+    "freed_tree_current": true,
+    "freed_tree_custom": true,
+    "freed_tree_main": true,
+    "isolated_tree_current": true,
+    "isolated_tree_custom": true,
+    "isolated_tree_main": true,
+    "open_level": true,
+    "physics_current": true,
+    "physics_custom": true,
+    "physics_main": true,
+    "preserved_current": true,
+    "preserved_custom": true,
+    "preserved_main": true,
+    "reopen_level": true,
+    "running_current": true,
+    "running_custom": true,
+    "running_main": true,
+    "save_project": true,
+    "save_sprite": true,
+    "saved_texture": true,
+    "stopped_current": true,
+    "stopped_custom": true,
+    "stopped_main": true,
+    "manager_started": true
+  },
+  "editor_pid": 3792,
+  "engine_static_bytes_after_stop": [
+    625317068,
+    625482300,
+    625520412
+  ],
+  "os": "iOS",
+  "renderer": "gl_compatibility",
+  "version": "4.7.2-stable (custom_build)",
+  "target": "iPad Simulator"
+}
